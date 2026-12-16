@@ -14,7 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "database" / "mobility.sqlite3"
 SCHEMA_PATH = ROOT / "database" / "schema.sql"
-NYC = (-75.0, -72.0, 40.0, 42.0)  # broad sanity envelope; not a borough boundary
+LOG_PATH = ROOT / "data" / "cleaning_log.csv"
+
+# Cleaning rules. Change a value here and re-run the loader to apply it.
+NYC = (-74.30, -73.65, 40.45, 41.00)  # west, east, south, north: the city and its three airports
+MIN_DURATION_S = 60            # under 1 minute: probably a cancelled or mistaken trip
+MAX_DURATION_S = 4 * 60 * 60   # over 4 hours: probably a meter left running
+MAX_SPEED_KMH = 120            # faster than a taxi could average in the city
+SAME_PLACE_KM = 0.05           # under 50 m apart: kept, but logged as suspicious
 EXPECTED = {"id", "vendor_id", "pickup_datetime", "dropoff_datetime", "passenger_count",
             "pickup_longitude", "pickup_latitude", "dropoff_longitude", "dropoff_latitude",
             "store_and_fwd_flag", "trip_duration"}
@@ -45,6 +52,8 @@ def transform(row: dict[str, str]) -> tuple | tuple[None, str]:
     if vendor not in (1, 2): return None, "invalid_vendor"
     if not 1 <= passengers <= 6: return None, "invalid_passenger_count"
     if duration <= 0: return None, "nonpositive_duration"
+    if duration < MIN_DURATION_S: return None, "duration_under_1_minute"
+    if duration > MAX_DURATION_S: return None, "duration_over_4_hours"
     if dropoff < pickup: return None, "dropoff_before_pickup"
     if abs((dropoff - pickup).total_seconds() - duration) > 2: return None, "timestamp_duration_mismatch"
     if flag not in ("Y", "N"): return None, "invalid_store_and_fwd_flag"
@@ -54,10 +63,10 @@ def transform(row: dict[str, str]) -> tuple | tuple[None, str]:
         return None, "coordinate_out_of_world_bounds"
     west, east, south, north = NYC
     if not (west <= lon1 <= east and west <= lon2 <= east and south <= lat1 <= north and south <= lat2 <= north):
-        return None, "outside_broad_nyc_envelope"
+        return None, "outside_nyc_area"
     distance = haversine_km(lon1, lat1, lon2, lat2)
     speed = distance / (duration / 3600)
-    # Preserve plausible-but-suspicious trips for inspection instead of silently dropping them.
+    if speed > MAX_SPEED_KMH: return None, "speed_over_120_kmh"
     return (row["id"], vendor, pickup.isoformat(sep=" "), dropoff.isoformat(sep=" "), pickup.hour,
             pickup.weekday(), passengers, lon1, lat1, lon2, lat2, flag, duration, distance, speed), None
 
@@ -68,8 +77,10 @@ def load(zip_path: Path, db_path: Path = DB_PATH, batch_size: int = 5000) -> dic
     db_path.parent.mkdir(parents=True, exist_ok=True)
     rejects = Counter()
     suspicious = Counter()
-    inserted = duplicates = 0
+    inserted = 0
     batch = []
+    seen_ids, seen_trips = set(), set()
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path) as archive:
         csv_names = [n for n in archive.namelist() if n.lower().endswith(".csv")]
         if not csv_names: raise ValueError("ZIP contains no CSV file")
@@ -79,38 +90,47 @@ def load(zip_path: Path, db_path: Path = DB_PATH, batch_size: int = 5000) -> dic
             if not reader.fieldnames or set(reader.fieldnames) != EXPECTED:
                 raise ValueError(f"Unexpected dataset columns: {reader.fieldnames}")
             con = sqlite3.connect(db_path)
+            log_file = LOG_PATH.open("w", encoding="utf-8", newline="")
+            log = csv.DictWriter(log_file, ["status", "reason", *reader.fieldnames], extrasaction="ignore")
+            log.writeheader()
             try:
                 con.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
                 con.execute("DELETE FROM trips")
                 con.commit()
                 for row in reader:
                     result, reason = transform(row)
+                    if not reason:
+                        # Two rows are the same trip if everything except the id matches.
+                        trip_key = hash(result[1:])
+                        if result[0] in seen_ids: reason = "duplicate_id"
+                        elif trip_key in seen_trips: reason = "duplicate_trip"
                     if reason:
                         rejects[reason] += 1
+                        log.writerow({**row, "status": "excluded", "reason": reason})
                         continue
-                    if result[-1] > 120 or result[-2] > 100:
-                        suspicious["estimated_speed_over_120_kmh_or_distance_over_100_km"] += 1
-                    if result[-3] > 4 * 60 * 60:
-                        suspicious["duration_over_4_hours"] += 1
+                    seen_ids.add(result[0]); seen_trips.add(trip_key)
+                    if result[-2] < SAME_PLACE_KM:
+                        suspicious["pickup_and_dropoff_same_place"] += 1
+                        log.writerow({**row, "status": "suspicious_kept", "reason": "pickup_and_dropoff_same_place"})
                     batch.append(result)
                     if len(batch) >= batch_size:
                         before = con.total_changes
-                        con.executemany("INSERT OR IGNORE INTO trips VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
+                        con.executemany("INSERT INTO trips VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
                         inserted += con.total_changes - before
-                        duplicates += len(batch) - (con.total_changes - before)
                         con.commit(); batch.clear()
                 if batch:
                     before = con.total_changes
-                    con.executemany("INSERT OR IGNORE INTO trips VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
+                    con.executemany("INSERT INTO trips VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
                     inserted += con.total_changes - before
-                    duplicates += len(batch) - (con.total_changes - before)
                     con.commit()
                 build_rollups(con)
             finally:
                 con.close()
+                log_file.close()
     report_db = str(db_path.relative_to(ROOT)) if db_path.is_relative_to(ROOT) else str(db_path)
-    report = {"archive": zip_path.name, "database": report_db, "inserted": inserted,
-              "duplicate_ids": duplicates, "excluded_by_reason": dict(rejects),
+    report = {"archive": zip_path.name, "database": report_db, "rows_read": inserted + sum(rejects.values()),
+              "inserted": inserted, "excluded_total": sum(rejects.values()),
+              "excluded_by_reason": dict(rejects),
               "suspicious_kept_by_reason": dict(suspicious)}
     log_path = ROOT / "data" / "load_report.json"
     log_path.parent.mkdir(parents=True, exist_ok=True)

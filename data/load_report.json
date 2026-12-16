@@ -1,0 +1,18 @@
+{
+  "archive": "train.zip",
+  "database": "database\\mobility.sqlite3",
+  "rows_read": 1458644,
+  "inserted": 1447276,
+  "excluded_total": 11368,
+  "excluded_by_reason": {
+    "duration_under_1_minute": 8550,
+    "outside_nyc_area": 651,
+    "duration_over_4_hours": 2076,
+    "speed_over_120_kmh": 21,
+    "invalid_passenger_count": 65,
+    "duplicate_trip": 5
+  },
+  "suspicious_kept_by_reason": {
+    "pickup_and_dropoff_same_place": 6153
+  }
+}
