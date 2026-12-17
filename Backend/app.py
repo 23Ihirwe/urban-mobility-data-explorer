@@ -1,6 +1,6 @@
 """Flask API and static dashboard for the NYC Taxi Trip Duration dataset."""
 from __future__ import annotations
-
+# receives requests from the dashboard, queris the SQLite database, and returns JSON responses. The API supports filtering, sorting, and pagination.
 from contextlib import contextmanager
 import sqlite3
 from pathlib import Path

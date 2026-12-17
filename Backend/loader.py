@@ -1,6 +1,6 @@
 """Stream, clean, enrich, and load the official Kaggle train.csv archive."""
 from __future__ import annotations
-
+# reads the CSV inside the sip , checks and cleans records, and calculates derived fields before inserting into the SQLite database. The loader also generates a JSON report and a CSV log of excluded rows.
 import argparse
 import csv
 import json

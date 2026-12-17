@@ -1,3 +1,4 @@
+-- defines the trip tables, indexes and summary tables for the urban mobility data explorer SQLite database.
 PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS trips (
     id TEXT PRIMARY KEY,

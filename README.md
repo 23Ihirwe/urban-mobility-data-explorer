@@ -49,8 +49,7 @@ flowchart LR
 urban-mobility-data-explorer/
 ├── Backend/                        # Python backend services & ETL scripts
 │   ├── app.py                      # Flask REST API & custom binary min-heap hotspot engine
-│   ├── loader.py                   # Streaming CSV parser, cleaner, feature engineer & DB loader
-│   └── build_report.py             # Automated technical report generator
+│   └── loader.py                   # Streaming CSV parser, cleaner, feature engineer & DB loader
 ├── database/                       # Relational database schema & storage
 │   ├── schema.sql                  # SQLite DDL: tables, integrity constraints, indexes & rollups
 │   └── mobility.sqlite3            # Local SQLite database (auto-generated, excluded from Git)
@@ -61,11 +60,14 @@ urban-mobility-data-explorer/
 ├── frontend/                       # Interactive client-side web dashboard
 │   ├── index.html                  # Semantic dashboard layout & filter controls
 │   ├── styles.css                  # Responsive CSS layout, cards & table styling
-│   └── app.js                      # Fetch API integration, state filters & Chart.js visuals
-├── docs/                           # Project documentation & GitHub Pages report assets
-│   ├── index.html                  # Formatted load report & documentation view
-│   └── technical-report-draft.pdf  # 2–3 page technical report (framing, DSA, insights)
-├── requirements.txt                # Pinned Python dependencies
+│   └── app.js                      # Fetch API integration, filters, and canvas charts
+├── docs/                           # GitHub Pages dashboard snapshot and setup notes
+│   ├── index.html                  # Static dashboard entry page
+│   ├── app.js                      # Snapshot data and table interactions
+│   ├── styles.css                  # Responsive dashboard styles
+│   ├── dashboard-snapshot.json     # Precomputed data for static hosting
+│   └── GITHUB-PAGES.md             # GitHub Pages setup notes
+├── requirements.txt                # Python dependencies
 ├── .gitignore                      # Excludes raw archives, virtual environments, and local DBs
 └── README.md                       # Complete setup, architecture, and usage guide
 ```
@@ -177,11 +179,6 @@ The server starts at **`http://127.0.0.1:5000`**. Keep this terminal window runn
   ```
   Then open **`http://localhost:8080`** in your browser.
 
-### Optional: Rebuild the Technical Report Draft
-```bash
-python Backend/build_report.py
-```
-
 ---
 
 ## API Reference
@@ -208,4 +205,4 @@ python Backend/build_report.py
 * **Patience Okyere Agyapong** (`p.okyereagy@alustudent.com` | `@paokyereagy`) — *Backend Development & API Integration*: Implemented Flask REST endpoints (`Backend/app.py`), custom min-heap logic, and backend-to-frontend data integration.
 * **Rebecca Adhiambo** (`r.adhiamboo@alustudent.com`) — *Database Design, Implementation & Packaging*: Designed the normalized relational schema (`database/schema.sql`), indexing, database loading scripts, and final ZIP packaging.
 * **Divinefavour Joseph** (`d.oluwadami@alustudent.com`) — *Data Processing & Cleaning*: Built the streaming ETL cleaning pipeline (`Backend/loader.py`), timestamp/coordinate normalization, derived features, and `data/load_report.json` anomaly logging.
-* **Jacinta Ngugi** (`j.ngugi@alustudent.com`) — *Documentation & Report Code*: Maintained `docs/` report formatting scripts/styles (`docs/index.html`, `Backend/build_report.py`) and documented cleaning rules and architecture.
+* **Jacinta Ngugi** (`j.ngugi@alustudent.com`) — *Documentation*: Maintained project documentation and documented cleaning rules and architecture.
