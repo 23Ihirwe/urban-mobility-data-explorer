@@ -5,3 +5,5 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
 .notice.static-note:not(:empty){color:#8fe9d9;background:rgba(92,232,210,.07);border:1px solid rgba(92,232,210,.22)}
+
+.page-size-control{display:inline-flex;align-items:center;gap:7px;color:#8e95a4;font:9px 'DM Mono',monospace}.page-size-control select{height:32px;padding:0 8px;border:1px solid #343949;border-radius:7px;background:#151923;color:#d8dae0;font:10px 'DM Sans',sans-serif;outline:none}.page-size-control select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
