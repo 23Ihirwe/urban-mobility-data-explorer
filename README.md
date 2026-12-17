@@ -178,15 +178,6 @@ The server starts at **`http://127.0.0.1:5000`**. Keep this terminal window runn
 
 ---
 
-## Deliverables, Report & Participation Sheet
-
-* **GitHub Repository:** [23Ihirwe/urban-mobility-data-explorer](https://github.com/23Ihirwe/urban-mobility-data-explorer)
----
-
-## Team Participation Sheet & Contributions
-
-* **Team Participation Sheet:** [View Summative Participation Sheet](https://docs.google.com/spreadsheets/d/1hYpSYK7ohvLWT8jiB_KXSbkDyVC81I7fPHaUXkD5_WA/edit?gid=0#gid=0)
-
 ### Team Roles & Coding Responsibilities
 * **Hildegardine Ihirwe** (`h.ihirwe@alustudent.com` | `@23Ihirwe`) — *Frontend Dashboard Development*: Built the interactive web dashboard (`frontend/`), dynamic API visualizations, and multi-parameter filtering/sorting controls.
 * **Patience Okyere Agyapong** (`p.okyereagy@alustudent.com` | `@paokyereagy`) — *Backend Development & API Integration*: Implemented Flask REST endpoints (`Backend/app.py`), custom min-heap logic, and backend-to-frontend data integration.
