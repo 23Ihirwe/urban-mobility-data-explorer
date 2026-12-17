@@ -4,22 +4,9 @@ A full-stack web application built to clean, store, query, and visualize New Yor
 
 > **Dataset Context:** The official dataset provides 11 trip-level attributes (pickup/dropoff timestamps, coordinates, trip duration, passenger count, vendor ID, and store-and-forward flag). Because fare, tip, payment, and road-distance fields are omitted from this raw dataset, spatial distance and travel speed are calculated as derived features during ingestion.
 
----
-
-## Table of Contents
-
-1. [System Architecture & Database Design](#system-architecture--database-design)
-2. [Project Directory Structure](#project-directory-structure)
-3. [Key Features & Analytical Capabilities](#key-features--analytical-capabilities)
-4. [Custom Algorithm & Data Structure](#custom-algorithm--data-structure)
-5. [Prerequisites & Environment Setup](#prerequisites--environment-setup)
-6. [Data Ingestion & Cleaning Pipeline (ETL)](#data-ingestion--cleaning-pipeline-etl)
-7. [Running the Application (Backend & Frontend)](#running-the-application-backend--frontend)
-8. [API Reference](#api-reference)
-9. [Deliverables, Report & Participation Sheet](#deliverables-report--participation-sheet)
-10. [Team Roles & Coding Contributions](#team-roles--coding-contributions)
-
----
+**GitHub Repository:** [23Ihirwe/urban-mobility-data-explorer](https://github.com/23Ihirwe/urban-mobility-data-explorer)
+* **Live Interactive Dashboard (Render):** [urban-mobility-data-explorer-cz1j.onrender.com](https://urban-mobility-data-explorer-cz1j.onrender.com)
+* **Team Participation Sheet:** [Summative Participation & Meeting Log](https://docs.google.com/spreadsheets/d/1hYpSYK7ohvLWT8jiB_KXSbkDyVC81I7fPHaUXkD5_WA/edit?gid=0#gid=0)
 
 ## System Architecture & Database Design
 
